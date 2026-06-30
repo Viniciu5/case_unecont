@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.git
+.github
+.vscode
+k8s
+observability
+scripts
+*.md
+project-logo.png
+.env
+*.log

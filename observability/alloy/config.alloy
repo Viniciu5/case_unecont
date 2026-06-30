@@ -1,0 +1,53 @@
+// LOGS
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "realworld" {
+  targets = discovery.docker.containers.targets
+
+  // filtra pela label do container (app=realworld) -> independe do nome do container
+  rule {
+    source_labels = ["__meta_docker_container_label_app"]
+    regex         = "realworld"
+    action        = "keep"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.realworld.output
+  labels     = { app = "realworld" }   // label estática (1 instância) -> stream tem ≥1 label
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+
+// METRICAS
+prometheus.scrape "docker_stats" {
+  targets         = [{ "__address__" = "docker-stats-exporter:9487" }]
+  job_name        = "docker-stats"
+  scrape_interval = "15s"
+  forward_to      = [prometheus.relabel.realworld_app.receiver]
+}
+
+prometheus.relabel "realworld_app" {
+  forward_to = [prometheus.remote_write.default.receiver]
+
+  rule {
+    source_labels = ["name"]
+    regex         = "realworld-api"
+    action        = "keep"
+  }
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}

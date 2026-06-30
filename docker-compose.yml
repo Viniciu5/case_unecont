@@ -1,0 +1,17 @@
+services:
+  realworld-api:
+    build:
+      context: .
+      target: runtime
+    image: realworld-api:local
+    labels:
+      app: realworld
+    container_name: realworld-api
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: secret-placeholder
+      JWT_SECRET: postgresql://placeholder
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
