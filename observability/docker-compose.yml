@@ -23,7 +23,7 @@ services:
       - /etc/alloy/config.alloy
       - --server.http.listen-addr=0.0.0.0:12345
     volumes:
-      - ./alloy:/etc/alloy:ro          # monta a PASTA (evita o bug de bind-mount de arquivo no Docker Desktop/WSL)
+      - ./alloy:/etc/alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - "12345:12345"
